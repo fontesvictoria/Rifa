@@ -1,0 +1,214 @@
+<!DOCTYPE html><html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rifa Solidária</title><style>
+body { font-family: Arial; text-align:center; background:#f4f4f4; }
+.grid { display:grid; grid-template-columns:repeat(10,1fr); gap:8px; max-width:500px; margin:auto; }
+.number { padding:12px; background:white; border-radius:8px; cursor:pointer; }
+.taken { background:black; color:white; }
+.selected { background:#0ea5a8; color:white; }
+button { padding:10px; margin:10px; }
+</style></head><body><h1>Rifa Solidária</h1>
+<p>Pagamento via Pix (Caixa Tem)</p><input id="nome" placeholder="Seu nome"><br>
+
+<div class="grid" id="grid"></div><button onclick="gerarPix()">Gerar Pix</button>
+
+<h2>Área do Administrador</h2>
+<ul id="lista"></ul><script>
+const chavePix = "21964470449"; // sua chave
+const valorNumero = 15;
+
+let selecionados = [];
+let pedidos = JSON.parse(localStorage.getItem("pedidos")) || [];
+
+const grid = document.getElementById("grid");
+const lista = document.getElementById("lista");
+
+for (let i = 1; i <= 100; i++) {
+  const div = document.createElement("div");
+  div.classList.add("number");
+  div.innerText = i;
+
+  if (pedidos.some(p => p.numeros.includes(i))) {
+    div.classList.add("taken");
+  } else {
+    div.onclick = () => selecionar(div, i);
+  }
+
+  grid.appendChild(div);
+}
+
+function selecionar(el, num){
+  if(el.classList.contains("taken")) return;
+
+  el.classList.toggle("selected");
+
+  if(selecionados.includes(num)){
+    selecionados = selecionados.filter(n => n !== num);
+  } else {
+    selecionados.push(num);
+  }
+}
+
+function gerarPix(){
+  const nome = document.getElementById("nome").value;
+
+  if(!nome || selecionados.length === 0){
+    alert("Preencha nome e escolha números");
+    return;
+  }
+
+  const total = selecionados.length * valorNumero;
+
+  const descricao = `Rifa ${nome} - Números: ${selecionados.join(", ")}`;
+
+  const payload = `00020126580014BR.GOV.BCB.PIX0136${chavePix}520400005303986540${total.toFixed(2)}5802BR5913${nome}6009SAO PAULO62070503***6304`;
+
+  const qr = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${payload}`;
+
+  const win = window.open("", "Pix", "width=350,height=500");
+
+  win.document.write(`
+    <h2>Pagamento Pix</h2>
+    <img src="${qr}">
+    <p>Valor: R$ ${total}</p>
+    <p>${descricao}</p>
+    <textarea style="width:90%;height:80px">${payload}</textarea><p>Copie o código acima se preferir</p>
+
+`);
+
+pedidos.push({ nome, numeros: selecionados, pago:false }); localStorage.setItem("pedidos", JSON.stringify(pedidos));
+
+atualizarPainel(); }
+
+function atualizarPainel(){ lista.innerHTML = ""; pedidos.forEach((p, index) => { const li = document.createElement("li"); li.innerHTML = ${p.nome} - ${p.numeros.join(", ")}  <button onclick="confirmar(${index})">Confirmar Pagamento</button>; lista.appendChild(li); }); }
+
+function confirmar(index){ pedidos[index].pago = true; localStorage.setItem("pedidos", JSON.stringify(pedidos)); location.reload(); }
+
+atualizarPainel(); </script>
+
+</body>
+</html>
+
+sua-imagem.jpg <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rifa Solidária</title>
+
+<style>
+body { font-family: Arial; text-align:center; background:#f4f4f4; }
+.grid { display:grid; grid-template-columns:repeat(10,1fr); gap:8px; max-width:500px; margin:auto; }
+.number { padding:12px; background:white; border-radius:8px; cursor:pointer; }
+.taken { background:black; color:white; }
+.selected { background:#0ea5a8; color:white; }
+button { padding:10px; margin:10px; }
+</style>
+</head>
+
+<body>
+
+<h1>Rifa Solidária</h1>
+<p>Pagamento via Pix (Caixa Tem)</p>
+
+<input id="nome" placeholder="Seu nome"><br>
+
+<div class="grid" id="grid"></div>
+
+<button onclick="gerarPix()">Gerar Pix</button>
+
+<h2>Área do Administrador</h2>
+<ul id="lista"></ul>
+
+<script>
+const chavePix = "21964470449"; // sua chave
+const valorNumero = 15;
+
+let selecionados = [];
+let pedidos = JSON.parse(localStorage.getItem("pedidos")) || [];
+
+const grid = document.getElementById("grid");
+const lista = document.getElementById("lista");
+
+for (let i = 1; i <= 100; i++) {
+  const div = document.createElement("div");
+  div.classList.add("number");
+  div.innerText = i;
+
+  if (pedidos.some(p => p.numeros.includes(i))) {
+    div.classList.add("taken");
+  } else {
+    div.onclick = () => selecionar(div, i);
+  }
+
+  grid.appendChild(div);
+}
+
+function selecionar(el, num){
+  if(el.classList.contains("taken")) return;
+
+  el.classList.toggle("selected");
+
+  if(selecionados.includes(num)){
+    selecionados = selecionados.filter(n => n !== num);
+  } else {
+    selecionados.push(num);
+  }
+}
+
+function gerarPix(){
+  const nome = document.getElementById("nome").value;
+
+  if(!nome || selecionados.length === 0){
+    alert("Preencha nome e escolha números");
+    return;
+  }
+
+  const total = selecionados.length * valorNumero;
+
+  const descricao = `Rifa ${nome} - Números: ${selecionados.join(", ")}`;
+
+  const payload = `00020126580014BR.GOV.BCB.PIX0136${chavePix}520400005303986540${total.toFixed(2)}5802BR5913${nome}6009SAO PAULO62070503***6304`;
+
+  const qr = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${payload}`;
+
+  const win = window.open("", "Pix", "width=350,height=500");
+
+  win.document.write(`
+    <h2>Pagamento Pix</h2>
+    <img src="${qr}">
+    <p>Valor: R$ ${total}</p>
+    <p>${descricao}</p>
+    <textarea style="width:90%;height:80px">${payload}</textarea>
+    <p>Copie o código acima se preferir</p>
+  `);
+
+  pedidos.push({ nome, numeros: selecionados, pago:false });
+  localStorage.setItem("pedidos", JSON.stringify(pedidos));
+
+  atualizarPainel();
+}
+
+function atualizarPainel(){
+  lista.innerHTML = "";
+  pedidos.forEach((p, index) => {
+    const li = document.createElement("li");
+    li.innerHTML = `${p.nome} - ${p.numeros.join(", ")} 
+    <button onclick="confirmar(${index})">Confirmar Pagamento</button>`;
+    lista.appendChild(li);
+  });
+}
+
+function confirmar(index){
+  pedidos[index].pago = true;
+  localStorage.setItem("pedidos", JSON.stringify(pedidos));
+  location.reload();
+}
+
+atualizarPainel();
+</script>
+
+</body>
+</html>
